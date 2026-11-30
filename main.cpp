@@ -188,7 +188,7 @@ std::string wrapText(const Font& font, const std::string& text, float fontSize, 
 int main() {
     const int screenWidth = 1280;
     const int screenHeight = 720;
-    InitWindow(screenWidth, screenHeight, "Scene Render Test");
+    InitWindow(screenWidth, screenHeight, "PAPERS KILL");
     SetTargetFPS(60);
 
     // music 
