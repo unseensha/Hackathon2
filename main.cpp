@@ -230,7 +230,7 @@ int main() {
         // all the 3d models go here 
         Object people[] = {
             { "assets\\johnny-depp\\model.obj",           "assets\\johnny-depp\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
-            { "assets\\46\\model.obj",                    "assets\\46\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
+            { "assets\\537\\model.obj",                    "assets\\537\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
             { "assets\\arnaud-from-mapado\\model.obj",    "assets\\arnaud-from-mapado\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
             { "assets\\julien-d-from-mapado\\model.obj",  "assets\\julien-d-from-mapado\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
             { "assets\\sonya\\model.obj",                 "assets\\sonya\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
