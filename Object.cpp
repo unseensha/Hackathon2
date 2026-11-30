@@ -11,6 +11,7 @@ Object::Object(const std::string& objPath, const std::string& texPath, Vector3 p
     model = LoadModel(objPath.c_str());
    // model = LoadModelFromMesh(GenMeshCube(1.0f, 1.0f, 1.0f));
 
+
     tex = LoadTexture(texPath.c_str());
 
 

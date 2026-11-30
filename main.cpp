@@ -1,10 +1,11 @@
-// Citations:
+
 
 // Game idea inspired by "Papers, Please" by Lucas Pope 
 // Theme: Crawford & Joler, "Calculating Empires", https://calculatingempires.net/
 // Font: https://fonts.google.com/
 // Music: https://pixabay.com/music/search/detective/
 // raylib functions: https://www.raylib.com/cheatsheet/raylib_cheatsheet_v5.5.pdf
+// end screen statistic: UNHCR, "How a Bangladesh court ruling changed the lives of more than 300,000 stateless people", https://www.unhcr.org/54ec22869.html
 // 3D Modules citations:
 // https://sketchfab.com/3d-models/sonya-9486429b08004768be0811402d439245 by Sonya
 // https://sketchfab.com/3d-models/supportitseez3dcom-590385a31bb541fa99baa1e07d783ac7 by itseez3d
@@ -13,6 +14,7 @@
 // https://sketchfab.com/3d-models/537-0d37f50871f74c6f939e55be512913c2 by nbarnea1
 // https://sketchfab.com/3d-models/johnny-depp-52fa8f620415487fa2d11a2d9a72de46 by tipatat
 
+//end screen image https://www.istockphoto.com/photo/screaming-ghost-faces-gm1051146310-281047100
 
 #include "raylib.h"
 #include "Scene.h"
@@ -26,13 +28,7 @@
 #include <iostream>
 
 
-// 3D Modules citations:
-// https://sketchfab.com/3d-models/sonya-9486429b08004768be0811402d439245 by Sonya
-// https://sketchfab.com/3d-models/supportitseez3dcom-590385a31bb541fa99baa1e07d783ac7 by itseez3d
-// https://sketchfab.com/3d-models/arnaud-from-mapado-056c52620bc94d369bdae94be26d8e3e by 3D Selfie
-// https://sketchfab.com/3d-models/julien-d-from-mapado-408242104978456286f53174b221452d by 3D Selfie
-// https://sketchfab.com/3d-models/537-0d37f50871f74c6f939e55be512913c2 by nbarnea1
-// https://sketchfab.com/3d-models/johnny-depp-52fa8f620415487fa2d11a2d9a72de46 by tipatat
+
 
 
 enum GameState { START, GAME, FINAL };//just to make more readable i used an enum ts just an integer  
@@ -162,6 +158,31 @@ Vector3 screenToWorld(float px, float py, const Camera3D& cam) {
              0.0f };
 }
 
+// raylib doesnt not wrap lines   puts a \n wherever a line gets too wide
+std::string wrapText(const Font& font, const std::string& text, float fontSize, float spacing, float maxWidth) {
+    std::string result = "";
+    std::string line = "";
+    std::string word = "";
+    for (size_t i = 0; i <= text.size(); i++) {
+        if (i == text.size() || text[i] == ' ') {          // a word just ended
+            std::string test = line.empty() ? word : line + " " + word;
+            if (!line.empty() && MeasureTextEx(font, test.c_str(), fontSize, spacing).x > maxWidth) {
+                result += line + "\n";                     // the word doesn't fit, start a new line with it
+                line = word;
+            }
+            else {
+                line = test;
+            }
+            word = "";
+        }
+        else {
+            word += text[i];
+        }
+    }
+    result += line;
+    return result;
+}
+
 
 
 int main() {
@@ -201,17 +222,19 @@ int main() {
     { // inner scope so everything is destroyed before close window runs cleans stuff up
 
         const float MODEL_SCALE = 40.0f;  //use these to control the current model and add more for each new model
-        const float MODEL_SCREEN_X = 320;  
-        const float MODEL_SCREEN_Y = 400;  
+        const float MODEL_SCREEN_X = 320;
+        const float MODEL_SCREEN_Y = 400;
+
+       
 
         // all the 3d models go here 
         Object people[] = {
-            { "assets\\johnny-depp\\model.obj",           "assets\\johnny-depp\\model_texture.jpg",            { 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
-            { "assets\\46\\scene.glb",                    "assets\\46\\model_texture.jpg",                     { 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
-            { "assets\\arnaud-from-mapado\\scene.glb",    "assets\\arnaud-from-mapado\\model_texture.jpg",     { 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
-            { "assets\\julien-d-from-mapado\\scene.glb",  "assets\\julien-d-from-mapado\\model_texture.jpg",   { 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
-            { "assets\\sonya\\scene.glb",                 "assets\\sonya\\model_texture.jpg",                  { 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
-            { "assets\\supportitseez3dcom\\scene.glb",    "assets\\supportitseez3dcom\\model_texture.jpg",     { 0.0f, 30.0f, 100.0f }, MODEL_SCALE }
+            { "assets\\johnny-depp\\model.obj",           "assets\\johnny-depp\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
+            { "assets\\46\\model.obj",                    "assets\\46\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
+            { "assets\\arnaud-from-mapado\\model.obj",    "assets\\arnaud-from-mapado\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
+            { "assets\\julien-d-from-mapado\\model.obj",  "assets\\julien-d-from-mapado\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
+            { "assets\\sonya\\model.obj",                 "assets\\sonya\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE },
+            { "assets\\supportitseez3dcom\\model.obj",    "assets\\supportitseez3dcom\\model_texture.jpg",{ 0.0f, 30.0f, 100.0f }, MODEL_SCALE }
         };
 
         // the passport for each model
@@ -230,9 +253,9 @@ int main() {
         static_assert(sizeof(people) / sizeof(people[0]) == sizeof(passports) / sizeof(passports[0]),//an assert to check for that
             "people and passports NNEEEEEEDDDD TO BE SAME SIZE");
 
-        
-        for (int i = 0; i < personCount; i++) {
-            people[i].updatePos(screenToWorld(MODEL_SCREEN_X, MODEL_SCREEN_Y, cam));   // NEW: uses the settings above
+
+        for (int i = 0; i < personCount; i++) {//sets to screen coords rather than world
+            people[i].updatePos(screenToWorld(MODEL_SCREEN_X, MODEL_SCREEN_Y, cam));   
         }
 
         // all the buttons for the game
@@ -249,27 +272,65 @@ int main() {
         Button prisonButton(makeColorTexture(280, 80, MAROON), { 660.0f, 600.0f }, 1.0f, 0.0f, WHITE, prisonText);
         Button quitButton(makeColorTexture(140, 50, MAROON), { 1120.0f, 20.0f }, 1.0f, 0.0f, WHITE, quitText);
 
-        
+
         Sprite topBar(makeColorTexture(screenWidth, 90, COLOR_BAR), { 0.0f, 0.0f });             // dark bar at the top
         Sprite counter(makeColorTexture(screenWidth, 120, COLOR_COUNTER), { 0.0f, 600.0f });      // counter in front of the person
         Sprite counterTop(makeColorTexture(screenWidth, 12, COLOR_COUNTER_TOP), { 0.0f, 600.0f });// lighter edge on top of the counter
+
+        //end screen background image
+        Texture2D endTex;
+        if (FileExists("assets\\end.jpg")) endTex = LoadTexture("assets\\end.jpg");
+        else endTex = makeColorTexture(screenWidth, screenHeight, Color{ 40, 10, 10, 255 });
+        float scaleX = (float)screenWidth / endTex.width;
+        float scaleY = (float)screenHeight / endTex.height;
+        float endScale = (scaleX > scaleY) ? scaleX : scaleY;   // scales the image until it covers the whole screen
+        Sprite endBackground(endTex, { 0.0f, 0.0f }, endScale);
+
+        
+        const std::string END_TEXT =
+            "Passports reduce human lives to a few lines, and every day people's lives are decided by them. "
+            "Families are split apart, and people without papers can lose their rights entirely. "
+            "The human cost is incalculable. "
+            "For decades, almost 300,000 Urdu-speaking people in Bangladesh were not recognized as citizens, "
+            "and many were denied schooling and work, until a 2008 court ruling finally recognized them as nationals (UNHCR). "
+            "And this happens all over the world, from the United States to China: "
+            "passports define people with just a few lines.";
+        const float END_FONT_SIZE = 22.0f;
+        std::string wrapped = wrapText(gameFont, END_TEXT, END_FONT_SIZE, 1.0f, 1020.0f);
+        Vector2 wrappedSize = MeasureTextEx(gameFont, wrapped.c_str(), END_FONT_SIZE, 1.0f);
+
+        
+        float panelHeight = wrappedSize.y + 40.0f;
+        float panelY = screenHeight - panelHeight - 20.0f;
+        Sprite endPanel(makeColorTexture(1080, (int)panelHeight, BLACK), { 100.0f, panelY }, 1.0f, 0.0f, Fade(WHITE, 0.7f));
+        Text endParagraph = { WHITE,{ 130.0f, panelY + 20.0f }, wrapped, gameFont, END_FONT_SIZE, 1.0f };
 
         // starst screen stuff
         Scene startScreen(cam, BLACK);
         startScreen.addSprite(&startButton);
         startScreen.addSprite(&endButton);
 
-        // final scene shown after every person has been rated, blank for now (add stuff to it later)
+        
+        const char* warning = "One person in this group is a criminal.";
+        Vector2 warningSize = MeasureTextEx(gameFont, warning, 36.0f, 2.0f);
+        Text warningText = { GOLD,{ (screenWidth - warningSize.x) / 2.0f, 140.0f }, warning, gameFont, 36.0f, 2.0f };
+        startScreen.addText(warningText);
+
+        //final scene set up
         Scene finalScreen(cam, BLACK);
+        finalScreen.addSprite(&endBackground);
+       
+        finalScreen.addSprite(&endPanel);
+        finalScreen.addText(endParagraph);
 
         //each person having a passport check is their own game scene
         std::vector<Scene> gameScenes;
         for (int i = 0; i < personCount; i++) {
-            Scene s(cam, COLOR_WALL);          
-            s.addObject(&people[i]);           
-            s.addSprite(&topBar);             
-            s.addSprite(&counter);             
-            s.addSprite(&counterTop);         
+            Scene s(cam, COLOR_WALL);
+            s.addObject(&people[i]);
+            s.addSprite(&topBar);
+            s.addSprite(&counter);
+            s.addSprite(&counterTop);
             s.addSprite(&passports[i]);
             s.addSprite(&allowButton);
             s.addSprite(&prisonButton);
@@ -293,10 +354,10 @@ int main() {
                 if (startButton.clicked(mouse, click)) state = GAME;
                 if (endButton.clicked(mouse, click))   quit = true;
             }
-            else if (state == GAME) {   
-                
+            else if (state == GAME) {
 
-                bool decided = false;  
+
+                bool decided = false;
 
                 if (allowButton.clicked(mouse, click)) {
                     feedback = "Allowed through";
@@ -310,9 +371,10 @@ int main() {
                     quit = true;
                 }
 
-                
+
                 if (decided) {
                     if (current + 1 >= personCount) {
+                       
                         state = FINAL;
                     }
                     else {
@@ -320,18 +382,18 @@ int main() {
                     }
                 }
             }
-            
+
 
             // draw the stuff
             BeginDrawing();
             if (state == START) {
                 startScreen.draw();
             }
-            else if (state == GAME) {   
+            else if (state == GAME) {
                 gameScenes[current].draw();
                 drawText(feedback.c_str(), 20, 20, 30, GOLD);
             }
-            else {                     
+            else {
                 finalScreen.draw();
             }
             DrawFPS(screenWidth - 100, screenHeight - 30);
